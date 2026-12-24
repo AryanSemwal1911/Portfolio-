@@ -90,6 +90,65 @@
     items.forEach(el => io.observe(el));
   } else items.forEach(el => el.classList.add('in'));
 
+  /* Playful hero: the character tilts and drifts with the pointer while the
+     orb, ring, dots and labels move at their own depths (ported from the original). */
+  const visual = $('.hero-visual');
+  const [figure, orb, ringEl, copyCol] = ['.figure', '.orb', '.ring', '.hero-copy'].map(q => $(q));
+  const depth = [['.f1', 25, 20], ['.f2', 38, -28], ['.f3', -30, -22], ['.d1', 50, 40], ['.d2', -42, -35], ['.d3', 32, -45]]
+    .map(([q, dx, dy]) => [$(q), dx, dy]);
+  const moving = [figure, orb, ringEl, copyCol, ...depth.map(d => d[0])];
+  let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, px = null, py = null;
+  let rotX = 0, rotY = 0, rotZ = 0, zoom = 1, time = 0, last = 0, loop = 0, heroSeen = true;
+  const move = (el, mx, my, extra = '') => { el.style.transform = `translate3d(${mx}px, ${my}px, 0) ${extra}`; };
+  const animate = now => {
+    const step = Math.min((now - (last || now)) / 16.7, 3); /* same speed on any refresh rate */
+    last = now;
+    const ease = k => 1 - (1 - k) ** step;
+    time += 0.016 * step;
+    cx += (tx - cx) * ease(0.075);
+    cy += (ty - cy) * ease(0.075);
+    vx *= 0.9 ** step;
+    vy *= 0.9 ** step;
+    rotX += (-cy * 7 - vy * 0.025 - rotX) * ease(0.08);
+    rotY += (cx * 8 + vx * 0.035 - rotY) * ease(0.08);
+    rotZ += (cx * 2.5 - rotZ) * ease(0.08);
+    zoom += (1 + Math.max(0, 0.035 - Math.hypot(cx, cy) * 0.02) - zoom) * ease(0.08);
+    const size = Math.min(1, visual.offsetWidth / 620); /* gentler on small screens */
+    move(figure, (cx * 72 + Math.sin(time * 0.8) * 5) * size, (cy * 50 + Math.sin(time * 0.65) * 7) * size,
+      `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${zoom})`);
+    move(orb, (cx * -35 + Math.sin(time * 0.55) * 5) * size, (cy * -28 + Math.cos(time * 0.5) * 6) * size);
+    move(ringEl, cx * 48 * size, cy * 40 * size, `rotate(${time * 2 + cx * 10}deg) scale(${1 + Math.abs(cx + cy) * 0.025})`);
+    depth.forEach(([el, dx, dy]) => move(el, cx * dx * size, cy * dy * size));
+    move(copyCol, cx * -8 * size, cy * -5 * size);
+    loop = requestAnimationFrame(animate);
+  };
+  const runHero = () => {
+    const run = heroSeen && !reduced.matches;
+    if (run && !loop) { last = 0; loop = requestAnimationFrame(animate); }
+    if (!run && loop) { cancelAnimationFrame(loop); loop = 0; }
+    if (reduced.matches) moving.forEach(el => { el.style.transform = ''; });
+  };
+  const rest = () => { tx = ty = 0; px = py = null; visual.classList.remove('active'); };
+  const clamp = n => Math.max(-0.75, Math.min(0.75, n));
+  const aim = e => {
+    if (reduced.matches || !heroSeen) return;
+    const r = visual.getBoundingClientRect();
+    tx = clamp((e.clientX - r.left) / r.width - 0.5);
+    ty = clamp((e.clientY - r.top) / r.height - 0.5);
+    if (px !== null) { vx = e.clientX - px; vy = e.clientY - py; }
+    px = e.clientX;
+    py = e.clientY;
+    visual.classList.add('active');
+  };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); }, { passive: true });
+  visual.addEventListener('pointerdown', aim, { passive: true });
+  visual.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') aim(e); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(type => visual.addEventListener(type, e => { if (e.pointerType !== 'mouse') rest(); }));
+  root.addEventListener('mouseleave', rest);
+  reduced.addEventListener('change', runHero);
+  new IntersectionObserver(([entry]) => { heroSeen = entry.isIntersecting; runHero(); }).observe($('.hero'));
+  runHero();
+
   /* Copy email */
   const copy = $('.copy');
   const status = $('.status');
