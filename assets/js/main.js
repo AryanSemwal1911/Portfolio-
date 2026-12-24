@@ -91,12 +91,13 @@
   } else items.forEach(el => el.classList.add('in'));
 
   /* Playful hero: the character tilts and drifts with the pointer while the
-     orb, ring, dots and labels move at their own depths (ported from the original). */
+     orb, ring, dots and labels move at their own depths (ported from the original).
+     Like the original, it also runs when the device asks for reduced motion; this
+     is deliberate. It pauses when the hero is off screen. */
   const visual = $('.hero-visual');
   const [figure, orb, ringEl, copyCol] = ['.figure', '.orb', '.ring', '.hero-copy'].map(q => $(q));
   const depth = [['.f1', 25, 20], ['.f2', 38, -28], ['.f3', -30, -22], ['.d1', 50, 40], ['.d2', -42, -35], ['.d3', 32, -45]]
     .map(([q, dx, dy]) => [$(q), dx, dy]);
-  const moving = [figure, orb, ringEl, copyCol, ...depth.map(d => d[0])];
   let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, px = null, py = null;
   let rotX = 0, rotY = 0, rotZ = 0, zoom = 1, time = 0, last = 0, loop = 0, heroSeen = true;
   const move = (el, mx, my, extra = '') => { el.style.transform = `translate3d(${mx}px, ${my}px, 0) ${extra}`; };
@@ -122,14 +123,12 @@
     loop = requestAnimationFrame(animate);
   };
   const runHero = () => {
-    const run = heroSeen && !reduced.matches;
-    if (run && !loop) { last = 0; loop = requestAnimationFrame(animate); }
-    if (!run && loop) { cancelAnimationFrame(loop); loop = 0; }
-    if (reduced.matches) moving.forEach(el => { el.style.transform = ''; });
+    if (heroSeen && !loop) { last = 0; loop = requestAnimationFrame(animate); }
+    if (!heroSeen && loop) { cancelAnimationFrame(loop); loop = 0; }
   };
   const rest = () => { tx = ty = 0; px = py = null; visual.classList.remove('active'); };
   const aim = e => {
-    if (reduced.matches || !heroSeen) return;
+    if (!heroSeen) return;
     const r = visual.getBoundingClientRect();
     tx = (e.clientX - r.left) / r.width - 0.5;
     ty = (e.clientY - r.top) / r.height - 0.5;
@@ -143,7 +142,6 @@
   visual.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') aim(e); }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(type => visual.addEventListener(type, e => { if (e.pointerType !== 'mouse') rest(); }));
   root.addEventListener('mouseleave', rest);
-  reduced.addEventListener('change', runHero);
   new IntersectionObserver(([entry]) => { heroSeen = entry.isIntersecting; runHero(); }).observe($('.hero'));
   runHero();
 
@@ -200,7 +198,7 @@
     frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.2 ? requestAnimationFrame(follow) : 0;
   };
   addEventListener('pointermove', e => {
-    if (reduced.matches || box.open || e.pointerType !== 'mouse') return;
+    if (box.open || e.pointerType !== 'mouse') return;
     x = e.clientX; y = e.clientY;
     if (!root.classList.contains('has-cursor')) { rx = x; ry = y; root.classList.add('has-cursor'); }
     dot.style.transform = `translate(${x}px, ${y}px)`;
@@ -211,7 +209,7 @@
 
   $$('.magnetic').forEach(el => {
     el.addEventListener('pointermove', e => {
-      if (reduced.matches) return;
+      if (reduced.matches && !el.closest('.hero')) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.16}px`);
       el.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.16}px`);

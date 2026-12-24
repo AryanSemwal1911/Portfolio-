@@ -308,7 +308,7 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js [data-reveal]{opacity:1;transform:none}
-  .js .float{opacity:1}
+  .js .float{transition:opacity .8s!important}
   .project:hover .project-media img,.screens .shot:hover img{transform:none;object-position:top}
 }
 @media print{.js [data-reveal]{opacity:1;transform:none}.nav,.progress,.cursor,.cursor-ring{display:none}}
