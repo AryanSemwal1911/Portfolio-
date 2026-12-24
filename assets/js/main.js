@@ -113,13 +113,12 @@
     rotY += (cx * 8 + vx * 0.035 - rotY) * ease(0.08);
     rotZ += (cx * 2.5 - rotZ) * ease(0.08);
     zoom += (1 + Math.max(0, 0.035 - Math.hypot(cx, cy) * 0.02) - zoom) * ease(0.08);
-    const size = Math.min(1, visual.offsetWidth / 620); /* gentler on small screens */
-    move(figure, (cx * 72 + Math.sin(time * 0.8) * 5) * size, (cy * 50 + Math.sin(time * 0.65) * 7) * size,
+    move(figure, (cx * 72 + Math.sin(time * 0.8) * 5), (cy * 50 + Math.sin(time * 0.65) * 7),
       `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${zoom})`);
-    move(orb, (cx * -35 + Math.sin(time * 0.55) * 5) * size, (cy * -28 + Math.cos(time * 0.5) * 6) * size);
-    move(ringEl, cx * 48 * size, cy * 40 * size, `rotate(${time * 2 + cx * 10}deg) scale(${1 + Math.abs(cx + cy) * 0.025})`);
-    depth.forEach(([el, dx, dy]) => move(el, cx * dx * size, cy * dy * size));
-    move(copyCol, cx * -8 * size, cy * -5 * size);
+    move(orb, (cx * -35 + Math.sin(time * 0.55) * 5), (cy * -28 + Math.cos(time * 0.5) * 6));
+    move(ringEl, cx * 48, cy * 40, `rotate(${time * 2 + cx * 10}deg) scale(${1 + Math.abs(cx + cy) * 0.025})`);
+    depth.forEach(([el, dx, dy]) => move(el, cx * dx, cy * dy));
+    move(copyCol, cx * -8, cy * -5);
     loop = requestAnimationFrame(animate);
   };
   const runHero = () => {
@@ -129,12 +128,11 @@
     if (reduced.matches) moving.forEach(el => { el.style.transform = ''; });
   };
   const rest = () => { tx = ty = 0; px = py = null; visual.classList.remove('active'); };
-  const clamp = n => Math.max(-0.75, Math.min(0.75, n));
   const aim = e => {
     if (reduced.matches || !heroSeen) return;
     const r = visual.getBoundingClientRect();
-    tx = clamp((e.clientX - r.left) / r.width - 0.5);
-    ty = clamp((e.clientY - r.top) / r.height - 0.5);
+    tx = (e.clientX - r.left) / r.width - 0.5;
+    ty = (e.clientY - r.top) / r.height - 0.5;
     if (px !== null) { vx = e.clientX - px; vy = e.clientY - py; }
     px = e.clientX;
     py = e.clientY;
@@ -216,7 +214,7 @@
       if (reduced.matches) return;
       const r = el.getBoundingClientRect();
       el.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.16}px`);
-      el.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.24}px`);
+      el.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.16}px`);
     });
     el.addEventListener('pointerleave', () => { el.style.removeProperty('--mx'); el.style.removeProperty('--my'); });
   });
