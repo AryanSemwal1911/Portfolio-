@@ -32,6 +32,9 @@ em{font-family:"Instrument",Georgia,serif;font-style:italic;font-weight:400;lett
 main:focus{outline:none}
 .wrap{width:min(1240px,100% - clamp(32px,8vw,112px));margin-inline:auto}
 .section.wrap,.section>.wrap{padding-block:var(--pad)}
+/* Keep the transition from tools to projects compact. */
+#tools>.wrap{padding-bottom:clamp(36px,4vw,56px)}
+#work>.wrap{padding-top:clamp(36px,4vw,56px)}
 .tinted{background:var(--tint)}
 .skip{position:fixed;left:16px;top:-80px;z-index:200;background:var(--btn);color:var(--btn-ink);padding:10px 16px;border-radius:999px}
 .skip:focus{top:16px}
@@ -188,7 +191,7 @@ h1 .line{display:block;overflow:hidden;padding-bottom:.04em;white-space:nowrap}
 .chip .ico{width:15px;height:15px}
 .ico.solid{fill:currentColor;stroke:none}
 .chip:hover{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
-.projects-cta{display:flex;justify-content:center;margin-top:22px}
+.projects-cta{display:flex;justify-content:center;margin-top:38px}
 .more-link{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:8px 26px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:600;text-align:center;transition:background .3s,color .3s,border-color .3s}
 .more-link>.ico{width:18px;height:18px;transition:transform .35s var(--ease)}
 .more-link:hover{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
