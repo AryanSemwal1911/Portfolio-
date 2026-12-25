@@ -169,7 +169,7 @@ h1 .line{display:block;overflow:hidden;padding-bottom:.04em;white-space:nowrap}
 .js .project[data-reveal],.project{transition:opacity .8s var(--ease),transform .8s var(--ease),translate .45s var(--ease),border-color .3s,box-shadow .45s var(--ease)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.project:hover{translate:0 -6px}}
 .project-media{position:relative;display:block;isolation:isolate;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#f1f0eb}
-.project-media img{width:100%;height:100%;object-fit:cover;backface-visibility:hidden;transition:transform .7s cubic-bezier(.25,.6,.3,1)}
+.project-media img{width:100%;height:100%;object-fit:cover}
 /* A light shade shows the hover even where a preview has a plain background */
 .project-media::after{content:"";position:absolute;inset:0;background:#111;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .badge,.view{position:absolute;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;padding:5px 12px;background:rgba(255,255,255,.9);color:#1c1c1c;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -177,7 +177,6 @@ h1 .line{display:block;overflow:hidden;padding-bottom:.04em;white-space:nowrap}
 .badge{top:8px;left:8px;background:var(--tint-pill);border:1px solid rgba(255,255,255,.7)}
 .view{bottom:10px;right:10px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease)}
 @media(hover:hover){
-  .project:hover .project-media img{transform:scale(1.04)}
   .project:hover .project-media::after{opacity:.12}
   .project:hover .view{opacity:1;transform:none}
 }
@@ -331,6 +330,6 @@ footer{display:flex;justify-content:space-between;gap:16px;border-top:1px solid 
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js [data-reveal]{opacity:1;transform:none}
   .js .float{transition:opacity .8s!important}
-  .project:hover .project-media img,.screens .shot:hover img{transform:none;object-position:top}
+  .screens .shot:hover img{transform:none;object-position:top}
 }
 @media print{.js [data-reveal]{opacity:1;transform:none}.nav,.progress,.cursor,.cursor-ring{display:none}}
