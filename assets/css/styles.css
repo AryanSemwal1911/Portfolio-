@@ -168,13 +168,19 @@ h1 .line{display:block;overflow:hidden;padding-bottom:.04em;white-space:nowrap}
    The selector outranks the scroll-reveal transition, which otherwise makes hover changes jump. */
 .js .project[data-reveal],.project{transition:opacity .8s var(--ease),transform .8s var(--ease),translate .45s var(--ease),border-color .3s,box-shadow .45s var(--ease)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.project:hover{translate:0 -6px}}
-.project-media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#f1f0eb}
-.project-media img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
-.project:hover .project-media img{transform:scale(1.055) translate(var(--tx,0),var(--ty,0))}
+.project-media{position:relative;display:block;isolation:isolate;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#f1f0eb}
+.project-media img{width:100%;height:100%;object-fit:cover;backface-visibility:hidden;transition:transform .7s cubic-bezier(.25,.6,.3,1)}
+/* A light shade shows the hover even where a preview has a plain background */
+.project-media::after{content:"";position:absolute;inset:0;background:#111;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .badge,.view{position:absolute;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;padding:5px 12px;background:rgba(255,255,255,.9);color:#1c1c1c;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.badge,.view{z-index:1}
 .badge{top:8px;left:8px;background:var(--tint-pill);border:1px solid rgba(255,255,255,.7)}
 .view{bottom:10px;right:10px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s var(--ease)}
-.project:hover .view{opacity:1;transform:none}
+@media(hover:hover){
+  .project:hover .project-media img{transform:scale(1.04)}
+  .project:hover .project-media::after{opacity:.12}
+  .project:hover .view{opacity:1;transform:none}
+}
 .project-body{display:flex;flex-direction:column;flex:1;padding:18px 8px 8px}
 .project h3{font-size:22px;letter-spacing:-.025em;margin-bottom:10px}
 .project-body>p:not(.sr-only){color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:16px}

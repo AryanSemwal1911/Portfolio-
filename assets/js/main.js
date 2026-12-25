@@ -216,13 +216,4 @@
     });
     el.addEventListener('pointerleave', () => { el.style.removeProperty('--mx'); el.style.removeProperty('--my'); });
   });
-
-  $$('.project-media').forEach(el => {
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--tx', `${((e.clientX - r.left) / r.width - 0.5) * -14}px`);
-      el.style.setProperty('--ty', `${((e.clientY - r.top) / r.height - 0.5) * -10}px`);
-    });
-    el.addEventListener('pointerleave', () => { el.style.removeProperty('--tx'); el.style.removeProperty('--ty'); });
-  });
 })();
